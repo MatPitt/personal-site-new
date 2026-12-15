@@ -1,89 +1,120 @@
 "use client"
 
-import { useEffect, useRef } from "react"
+import { motion } from "framer-motion"
 import { Badge } from "@/components/ui/badge"
+
+const SMOOTH_EASE = [0.22, 1, 0.36, 1] as const
 
 const skillCategories = [
   {
-    category: "Languages & Frameworks",
-    skills: ["Python", "JavaScript", "TypeScript", "Java", "SQL", "GraphQL", "React", "Next.js", "Node.js"],
-  },
-  {
-    category: "Platforms & Tools",
-    skills: ["Google Cloud", "Salesforce Platform","Agentforce", "Vercel", "Docker", "Twilio", "Git", "Tableau", "V0", "MongoDB"],
-  },
-  {
-    category: "Expertise",
+    category: "AI & Agentic Systems",
     skills: [
-      "API Development",
-      "API Integration",
-      "AI Automation",
-      "Data Migration",
-      "CRM Integrations",
-      "GTM Systems",
-      "E2E Testing",
+      "Agent Management",
       "Agent Development",
-      "Prompt Engineering",
-      "Gemini Enterprise"
+      "MCP (Model Context Protocol)",
+      "Agent Skills & Tooling",
+      "Multi-Agent Orchestration",
+      "AI Automation",
+      "Prompt & Context Engineering",
+      "LLM Integration & Evaluation",
+      "Gemini Enterprise",
+      "Agentforce",
+    ],
+  },
+  {
+    category: "Integrations, Migrations & Systems",
+    skills: [
+      "Enterprise Integrations",
+      "Data & Platform Migrations",
+      "API Architecture",
+      "CRM & GTM Systems",
+      "Workflow Automation",
+      "Real-Time Data Sync",
+      "Solutions Architecture",
+      "AI Prototyping & PoCs",
+    ],
+  },
+  {
+    category: "Platforms & Modern Stack",
+    skills: [
+      "Google Cloud",
+      "Google Workspace",
+      "Salesforce Platform",
+      "Python",
+      "TypeScript",
+      "Next.js & React",
+      "GraphQL",
+      "Vercel",
+      "Docker",
+      "v0",
     ],
   },
 ]
 
+const containerVariants = {
+  hidden: {},
+  visible: {
+    transition: {
+      staggerChildren: 0.035,
+    },
+  },
+}
+
+const badgeVariants = {
+  hidden: { opacity: 0, y: 10, scale: 0.96 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { duration: 0.38, ease: SMOOTH_EASE },
+  },
+}
+
 export function Skills() {
-  const sectionRef = useRef<HTMLElement>(null)
-  const categoriesRef = useRef<(HTMLDivElement | null)[]>([])
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("animate-in", "fade-in", "slide-in-from-bottom-4")
-            entry.target.classList.remove("opacity-0")
-          }
-        })
-      },
-      { threshold: 0.1 },
-    )
-
-    categoriesRef.current.forEach((cat) => {
-      if (cat) observer.observe(cat)
-    })
-
-    return () => observer.disconnect()
-  }, [])
-
   return (
-    <section ref={sectionRef} className="py-32 px-6">
+    <section className="py-32 px-6">
       <div className="max-w-5xl mx-auto">
-        <h2 className="text-5xl md:text-6xl font-bold mb-4 text-balance">Skills</h2>
-        <p className="text-lg text-muted-foreground mb-16 max-w-2xl">
-          A comprehensive toolkit for building modern, scalable applications.
-        </p>
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.55, ease: SMOOTH_EASE }}
+        >
+          <h2 className="text-5xl md:text-6xl font-bold mb-4 text-balance">Skills</h2>
+          <p className="text-lg text-muted-foreground mb-16 max-w-2xl">
+            Modern AI engineering, agentic workflows, migrations, and enterprise integration capabilities.
+          </p>
+        </motion.div>
 
         <div className="space-y-12">
           {skillCategories.map((category, index) => (
-            <div
-              key={index}
-              ref={(el) => {
-                categoriesRef.current[index] = el
-              }}
-              className="opacity-0 transition-all duration-700"
-              style={{ transitionDelay: `${index * 150}ms` }}
+            <motion.div
+              key={category.category}
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.5, delay: index * 0.08, ease: SMOOTH_EASE }}
             >
               <h3 className="text-xl font-semibold mb-4 text-muted-foreground">{category.category}</h3>
-              <div className="flex flex-wrap gap-3">
+              <motion.div
+                variants={containerVariants}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, amount: 0.15 }}
+                className="flex flex-wrap gap-3"
+              >
                 {category.skills.map((skill) => (
-                  <Badge
-                    key={skill}
-                    variant="outline"
-                    className="text-sm py-2 px-4 hover:bg-accent hover:scale-105 transition-all duration-300 cursor-default"
-                  >
-                    {skill}
-                  </Badge>
+                  <motion.div key={skill} variants={badgeVariants}>
+                    <Badge
+                      variant="outline"
+                      className="text-sm py-2 px-4 bg-background/60 backdrop-blur-[2px] border-border/80 hover:border-primary/40 hover:bg-accent/80 hover:-translate-y-0.5 hover:shadow-sm transition-all duration-200 cursor-default"
+                    >
+                      {skill}
+                    </Badge>
+                  </motion.div>
                 ))}
-              </div>
-            </div>
+              </motion.div>
+            </motion.div>
           ))}
         </div>
       </div>

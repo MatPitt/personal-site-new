@@ -26,11 +26,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     setMounted(true)
-    const savedTheme = localStorage.getItem("theme") as Theme
-    if (savedTheme) {
-      setTheme(savedTheme)
-      document.documentElement.classList.toggle("dark", savedTheme === "dark")
-    }
+    const savedTheme = localStorage.getItem("theme") as Theme | null
+    const initialTheme: Theme = savedTheme ?? "dark"
+    setTheme(initialTheme)
+    document.documentElement.classList.toggle("dark", initialTheme === "dark")
   }, [])
 
   const toggleTheme = () => {

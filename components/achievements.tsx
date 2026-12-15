@@ -1,8 +1,10 @@
 "use client"
 
-import { useEffect, useRef } from "react"
+import { motion } from "framer-motion"
 import { Card } from "@/components/ui/card"
 import { Trophy, Award } from "lucide-react"
+
+const SMOOTH_EASE = [0.22, 1, 0.36, 1] as const
 
 const achievements = [
   {
@@ -26,62 +28,52 @@ const achievements = [
 ]
 
 export function Achievements() {
-  const sectionRef = useRef<HTMLElement>(null)
-  const cardsRef = useRef<(HTMLDivElement | null)[]>([])
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("animate-in", "fade-in", "slide-in-from-bottom-8")
-            entry.target.classList.remove("opacity-0")
-          }
-        })
-      },
-      { threshold: 0.1, rootMargin: "0px 0px -100px 0px" },
-    )
-
-    cardsRef.current.forEach((card) => {
-      if (card) observer.observe(card)
-    })
-
-    return () => observer.disconnect()
-  }, [])
-
   return (
-    <section ref={sectionRef} className="py-32 px-6">
+    <section className="py-32 px-6">
       <div className="max-w-5xl mx-auto">
-        <h2 className="text-5xl md:text-6xl font-bold mb-4 text-balance">Achievements</h2>
-        <p className="text-lg text-muted-foreground mb-16 max-w-2xl">
-          Key milestones and recognitions throughout my career journey.
-        </p>
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.55, ease: SMOOTH_EASE }}
+        >
+          <h2 className="text-5xl md:text-6xl font-bold mb-4 text-balance">Achievements</h2>
+          <p className="text-lg text-muted-foreground mb-16 max-w-2xl">
+            Key milestones and recognitions throughout my career journey.
+          </p>
+        </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {achievements.map((achievement, index) => {
             const Icon = achievement.icon
             return (
-              <Card
-                key={index}
-                ref={(el) => {
-                  cardsRef.current[index] = el
-                }}
-                className="p-6 opacity-0 transition-all duration-700 hover:shadow-lg hover:scale-[1.02] border-border/80 group"
-                style={{ transitionDelay: `${index * 100}ms` }}
+              <motion.div
+                key={achievement.title}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.55, delay: index * 0.08, ease: SMOOTH_EASE }}
+                className="h-full"
               >
-                <div className="flex items-start gap-4">
-                  <div className="p-3 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
-                    <Icon className="h-6 w-6 text-primary" />
-                  </div>
-                  <div className="flex-1">
-                    <div className="flex items-start justify-between mb-2">
-                      <h3 className="text-xl font-semibold">{achievement.title}</h3>
-                      <span className="text-sm text-muted-foreground">{achievement.year}</span>
+                <Card className="relative h-full overflow-hidden p-6 transition-all duration-300 hover:shadow-lg hover:-translate-y-1 hover:border-primary/35 border-border/80 group">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-br from-primary/[0.06] via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+                  />
+                  <div className="relative z-10 flex items-start gap-4">
+                    <div className="p-3 rounded-lg bg-primary/10 group-hover:bg-primary/20 group-hover:scale-105 transition-all duration-300">
+                      <Icon className="h-6 w-6 text-primary" />
                     </div>
-                    <p className="text-muted-foreground leading-relaxed text-sm">{achievement.description}</p>
+                    <div className="flex-1">
+                      <div className="flex items-start justify-between gap-3 mb-2">
+                        <h3 className="text-xl font-semibold">{achievement.title}</h3>
+                        <span className="text-sm text-muted-foreground whitespace-nowrap">{achievement.year}</span>
+                      </div>
+                      <p className="text-muted-foreground leading-relaxed text-sm">{achievement.description}</p>
+                    </div>
                   </div>
-                </div>
-              </Card>
+                </Card>
+              </motion.div>
             )
           })}
         </div>

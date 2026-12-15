@@ -1,6 +1,8 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import type React from "react"
+import { useState } from "react"
+import { motion } from "framer-motion"
 import Image from "next/image"
 import { ExternalLink, Github } from "lucide-react"
 
@@ -79,118 +81,130 @@ const projects: Project[] = [
   },
 ]
 
-export function Projects() {
-  const sectionRef = useRef<HTMLElement>(null)
-  const cardsRef = useRef<(HTMLDivElement | null)[]>([])
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null)
+const SMOOTH_EASE = [0.22, 1, 0.36, 1] as const
 
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("animate-in", "fade-in", "slide-in-from-bottom-8")
-            entry.target.classList.remove("opacity-0")
-          }
-        })
-      },
-      { threshold: 0.1, rootMargin: "0px 0px -100px 0px" },
-    )
+function ProjectCard({ project, index }: { project: Project; index: number }) {
+  const [spotlight, setSpotlight] = useState({ x: 50, y: 50, active: false })
 
-    cardsRef.current.forEach((card) => {
-      if (card) observer.observe(card)
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect()
+    setSpotlight({
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top,
+      active: true,
     })
-
-    return () => observer.disconnect()
-  }, [])
+  }
 
   return (
-    <section ref={sectionRef} className="py-32 px-6 bg-muted/30">
+    <motion.div
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.12 }}
+      transition={{ duration: 0.55, delay: (index % 3) * 0.08, ease: SMOOTH_EASE }}
+      className="h-full"
+    >
+      <Card
+        className="relative h-full overflow-hidden p-6 transition-all duration-300 hover:shadow-xl hover:-translate-y-1 hover:border-primary/35 border-border/80 group"
+        onMouseMove={handleMouseMove}
+        onMouseLeave={() => setSpotlight((prev) => ({ ...prev, active: false }))}
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 transition-opacity duration-300"
+          style={{
+            opacity: spotlight.active ? 1 : 0,
+            background: `radial-gradient(360px circle at ${spotlight.x}px ${spotlight.y}px, rgba(59,130,246,0.10), transparent 65%)`,
+          }}
+        />
+
+        <div className="relative z-10 flex h-full flex-col space-y-4">
+          {project.image ? (
+            <div className="relative aspect-video overflow-hidden rounded-lg border border-border/70 bg-muted/20">
+              <Image
+                src={project.image}
+                alt={`${project.title} preview`}
+                fill
+                className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              />
+            </div>
+          ) : (
+            <div className="flex aspect-video items-center justify-center rounded-lg border border-border/70 bg-muted/30 text-sm text-muted-foreground">
+              Preview coming soon
+            </div>
+          )}
+
+          <h3 className="text-xl font-semibold transition-colors duration-300 group-hover:text-primary">
+            {project.title}
+          </h3>
+
+          <p className="text-sm leading-relaxed text-muted-foreground flex-1">{project.description}</p>
+
+          <div className="flex flex-wrap gap-2">
+            {project.technologies.map((tech) => (
+              <Badge key={tech} variant="secondary" className="text-xs">
+                {tech}
+              </Badge>
+            ))}
+          </div>
+
+          <div className="flex gap-2 pt-2">
+            <Button size="sm" variant="outline" className="flex-1 bg-transparent group/btn" asChild>
+              <a href={project.demoUrl} target="_blank" rel="noopener noreferrer">
+                <ExternalLink className="mr-2 h-4 w-4 transition-transform duration-200 group-hover/btn:scale-110" />
+                Demo
+              </a>
+            </Button>
+            <Button size="sm" variant="outline" className="flex-1 bg-transparent group/btn" asChild>
+              <a href={project.githubUrl} target="_blank" rel="noopener noreferrer">
+                <Github className="mr-2 h-4 w-4 transition-transform duration-200 group-hover/btn:scale-110" />
+                Code
+              </a>
+            </Button>
+          </div>
+        </div>
+      </Card>
+    </motion.div>
+  )
+}
+
+export function Projects() {
+  return (
+    <section className="py-32 px-6 bg-muted/30">
       <div className="max-w-6xl mx-auto">
-        <h2 className="text-5xl md:text-6xl font-bold mb-4 text-balance">Projects</h2>
-        <p className="text-lg text-muted-foreground mb-16 max-w-2xl">
-          Some of my recent work and projects
-        </p>
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.55, ease: SMOOTH_EASE }}
+        >
+          <h2 className="text-5xl md:text-6xl font-bold mb-4 text-balance">Projects</h2>
+          <p className="text-lg text-muted-foreground mb-16 max-w-2xl">
+            Some of my recent work and projects
+          </p>
+        </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {projects.map((project, index) => (
-            <Card
-              key={project.title}
-              ref={(el) => {
-                cardsRef.current[index] = el
-              }}
-              className="relative overflow-hidden p-6 opacity-0 transition-all duration-700 hover:shadow-xl border-border/80 group"
-              style={{ transitionDelay: `${index * 100}ms` }}
-              onMouseEnter={() => setHoveredIndex(index)}
-              onMouseLeave={() => setHoveredIndex(null)}
-            >
-              <div className="relative z-10 space-y-4">
-                {project.image ? (
-                  <div className="relative aspect-video overflow-hidden rounded-lg border border-border/70 bg-muted/20">
-                    <Image
-                      src={project.image}
-                      alt={`${project.title} preview`}
-                      fill
-                      className="object-cover"
-                      sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    />
-                  </div>
-                ) : (
-                  <div className="flex aspect-video items-center justify-center rounded-lg border border-border/70 bg-muted/30 text-sm text-muted-foreground">
-                    Preview coming soon
-                  </div>
-                )}
-
-                <h3 className="text-xl font-semibold transition-colors duration-300 group-hover:text-primary">
-                  {project.title}
-                </h3>
-
-                <p className="text-sm leading-relaxed text-muted-foreground">{project.description}</p>
-
-                <div className="flex flex-wrap gap-2">
-                  {project.technologies.map((tech) => (
-                    <Badge key={tech} variant="secondary" className="text-xs">
-                      {tech}
-                    </Badge>
-                  ))}
-                </div>
-
-                <div className="flex gap-2 pt-2">
-                  <Button size="sm" variant="outline" className="flex-1 bg-transparent group/btn" asChild>
-                    <a href={project.demoUrl} target="_blank" rel="noopener noreferrer">
-                      <ExternalLink className="mr-2 h-4 w-4 transition-transform group-hover/btn:scale-110" />
-                      Demo
-                    </a>
-                  </Button>
-                  <Button size="sm" variant="outline" className="flex-1 bg-transparent group/btn" asChild>
-                    <a href={project.githubUrl} target="_blank" rel="noopener noreferrer">
-                      <Github className="mr-2 h-4 w-4 transition-transform group-hover/btn:scale-110" />
-                      Code
-                    </a>
-                  </Button>
-                </div>
-              </div>
-
-              <div
-                className="pointer-events-none absolute inset-0 rounded-lg bg-gradient-to-br from-primary/5 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-                style={{
-                  transform: hoveredIndex === index ? "scale(1)" : "scale(0.95)",
-                  transition: "transform 0.5s ease-out, opacity 0.5s ease-out",
-                }}
-              />
-            </Card>
+            <ProjectCard key={project.title} project={project} index={index} />
           ))}
         </div>
 
-        <div className="mt-16 text-center">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.5, ease: SMOOTH_EASE }}
+          className="mt-16 text-center"
+        >
           <p className="mb-4 text-muted-foreground">More projects coming soon...</p>
           <Button variant="outline" size="lg" asChild>
-            <a href="https://github.com" target="_blank" rel="noopener noreferrer">
+            <a href="https://github.com/MatPitt" target="_blank" rel="noopener noreferrer">
               <Github className="mr-2 h-5 w-5" />
               View All on GitHub
             </a>
           </Button>
-        </div>
+        </motion.div>
       </div>
     </section>
   )
